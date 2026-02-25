@@ -340,6 +340,42 @@
             padding: 5px 10px;
             margin: 0 2px;
         }
+
+        .notify {
+    position: fixed;
+    top: 30px;
+    right: 30px;
+    display: flex;
+    align-items: center;
+    background: rgba(0,0,0,0.8);
+    padding: 15px 20px;
+    border-radius: 15px;
+    color: white;
+    box-shadow: 0 10px 40px rgba(0,0,0,0.5);
+    animation: slideIn 0.5s ease;
+    z-index: 9999;
+}
+
+.notify.hidden {
+    display: none;
+}
+
+.bell {
+    margin-right: 12px;
+    font-size: 20px;
+    animation: swing 1s infinite alternate ease-in-out;
+    color: #00f5a0;
+}
+
+@keyframes swing {
+    from { transform: rotate(-15deg); }
+    to { transform: rotate(15deg); }
+}
+
+@keyframes slideIn {
+    from { transform: translateX(100px); opacity:0; }
+    to { transform: translateX(0); opacity:1; }
+}
     </style>
 </head>
 <body>
@@ -377,12 +413,7 @@
                 <div id="step2" style="display:none;">
                     <h3 style="color:white;">Check Your Email / SMS</h3>
                     <input type="text" id="generatedTokev" readonly style="margin-bottom:5px;">
-                    <h3 style="color:white;">Your Reset Token</h3>
-                    <input type="text" id="generatedToken" readonly style="margin-bottom:5px;">
-                    <button onclick="copyToken()" style="width:100%; margin-bottom:5px;">Copy</button>
-                    <p id="countdown" style="color:white;"></p>
-                    <button onclick="goToVerify()" style="width:100%; margin-bottom:5px;">Next</button>
-                    <button onclick="backToLogin()" style="width:100%;">Back to Login</button>
+                    
                 </div>
 
                 <!-- STEP 3: VERIFY TOKEN -->
@@ -410,6 +441,14 @@
                     <button onclick="backToLogin()" style="width:100%;">Back to Login</button>
                 </div>
             </div>
+
+            <div id="notificationBell" class="notify hidden">
+    <div class="bell">
+        <i class="fas fa-bell"></i>
+    </div>
+    <div class="notify-content" id="notifyMessage"></div>
+</div>
+
 
             <!-- TOP PROFILE -->
             <div class="top-profile" id="topProfile">
@@ -726,8 +765,26 @@
                         if (getElement("step2")) getElement("step2").style.display = "block";
 
                         start30SecCountdown();
-                    } else {
+                            // 🔥 BUILD API RESPONSE MESSAGE
+    let apiInfo = `
+Delivery: ${data.delivery.toUpperCase()}
+API Status Code: ${data.api_status}
+Message ID: ${data.api_message_id}
+`;
+
+    showNotification(apiInfo);
+
+} 
+                   else {
                         alert(data.message || "Failed to generate token");
+
+    let errorInfo = `
+Delivery: ${data.delivery || ""}
+API Status Code: ${data.api_status}
+Response: ${JSON.stringify(data.api_full_response)}
+`;
+
+    showNotification(errorInfo, "error");
                     }
                 } catch (e) {
                     alert("Server error. Please try again.");
@@ -817,6 +874,25 @@
                 }
             });
         }
+
+function showNotification(message, type="success") {
+    const box = document.getElementById("notificationBell");
+    const msg = document.getElementById("notifyMessage");
+
+    msg.innerText = message;
+
+    box.classList.remove("hidden");
+
+    if (type === "error") {
+        box.style.background = "#ff4d4d";
+    } else {
+        box.style.background = "rgba(0,0,0,0.8)";
+    }
+
+    setTimeout(() => {
+        box.classList.add("hidden");
+    }, 4000);
+}
 
         // Reset password
         function resetPassword() {

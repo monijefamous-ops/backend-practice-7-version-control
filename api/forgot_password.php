@@ -1,7 +1,7 @@
 <?php
 header("Content-Type: application/json");
 
-require "config.php"; // VERY IMPORTANT
+require "config.php";
 
 $data = json_decode(file_get_contents("php://input"), true);
 
@@ -13,9 +13,9 @@ if (!isset($data['username']) || !isset($data['method'])) {
 $username = trim($data['username']);
 $method   = $data['method'];
 
-// ======================
-// FETCH USER FROM DB
-// ======================
+/* =========================
+   FETCH USER
+========================= */
 $stmt = $pdo->prepare("SELECT * FROM users WHERE username = ?");
 $stmt->execute([$username]);
 $user = $stmt->fetch(PDO::FETCH_ASSOC);
@@ -25,15 +25,12 @@ if (!$user) {
     exit;
 }
 
-// ======================
-// GENERATE TOKEN
-// ======================
+/* =========================
+   GENERATE TOKEN
+========================= */
 $token   = bin2hex(random_bytes(16));
 $expires = time() + (5 * 60);
 
-// ======================
-// SAVE TO DATABASE
-// ======================
 $update = $pdo->prepare("
     UPDATE users 
     SET reset_token = ?, 
@@ -41,17 +38,17 @@ $update = $pdo->prepare("
         reset_used = 0
     WHERE id = ?
 ");
-
 $update->execute([$token, $expires, $user['id']]);
 
-// ======================
-// SEND EMAIL (BREVO)
-// ======================
+
+/* =========================
+   SEND VIA BREVO (EMAIL)
+========================= */
 if ($method === "email") {
 
-    require "email_config.php"; // store API key there
+    require "email_config.php";
 
-    $emailData = [
+    $payload = [
         "sender" => [
             "name"  => "Student Portal",
             "email" => SENDER_EMAIL
@@ -72,41 +69,94 @@ if ($method === "email") {
     ];
 
     $ch = curl_init("https://api.brevo.com/v3/smtp/email");
-    curl_setopt($ch, CURLOPT_HTTPHEADER, [
-        "api-key: " . BREVO_API_KEY,
-        "Content-Type: application/json"
+    curl_setopt_array($ch, [
+        CURLOPT_RETURNTRANSFER => true,
+        CURLOPT_POST => true,
+        CURLOPT_HTTPHEADER => [
+            "api-key: " . BREVO_API_KEY,
+            "Content-Type: application/json"
+        ],
+        CURLOPT_POSTFIELDS => json_encode($payload)
     ]);
-    curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
-    curl_setopt($ch, CURLOPT_POSTFIELDS, json_encode($emailData));
-    curl_exec($ch);
+
+    $response = curl_exec($ch);
+    $status   = curl_getinfo($ch, CURLINFO_HTTP_CODE);
     curl_close($ch);
+
+    $result = json_decode($response, true);
+
+    if ($status == 201 && isset($result['messageId'])) {
+        echo json_encode([
+    "status" => "success",
+    "delivery" => "email",
+    "token" => $token,
+    "api_status" => $status,
+    "api_message_id" => $result['messageId'],
+    "api_full_response" => $result
+]);
+    } else {
+        echo json_encode([
+    "status" => "error",
+    "delivery" => "email",
+    "api_status" => $status,
+    "api_full_response" => $result
+]);
+    }
+
+    exit;
 }
 
-// ======================
-// SEND SMS (eBulkSMS)
-// ======================
+
+/* =========================
+   SEND VIA eBulkSMS
+========================= */
 if ($method === "sms") {
 
     require "sms_config.php";
 
-    $smsData = [
-        "from" => "OTP",
-        "to"   => $user['phone'],
-        "body" => "Your reset token is: $token (expires in 5 mins)"
+    $payload = [
+        "sender" => "OTP",
+        "messagetext" => "Your reset token is: $token (expires in 5 mins)",
+        "flash" => 0,
+        "recipients" => [
+            ["mobilenumber" => $user['phone']]
+        ]
     ];
 
     $ch = curl_init("https://api.ebulksms.com/v3/sms/send");
-    curl_setopt($ch, CURLOPT_HTTPHEADER, [
-        "Authorization: Bearer " . SMS_API_KEY,
-        "Content-Type: application/json"
+    curl_setopt_array($ch, [
+        CURLOPT_RETURNTRANSFER => true,
+        CURLOPT_POST => true,
+        CURLOPT_HTTPHEADER => [
+            "Authorization: Bearer " . SMS_API_KEY,
+            "Content-Type: application/json"
+        ],
+        CURLOPT_POSTFIELDS => json_encode($payload)
     ]);
-    curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
-    curl_setopt($ch, CURLOPT_POSTFIELDS, json_encode($smsData));
-    curl_exec($ch);
-    curl_close($ch);
-}
 
-echo json_encode([
+    $response = curl_exec($ch);
+    $status   = curl_getinfo($ch, CURLINFO_HTTP_CODE);
+    curl_close($ch);
+
+    $result = json_decode($response, true);
+
+    if ($status == 200 && isset($result['data']['message_id'])) {
+        echo json_encode([
     "status" => "success",
-    "token" => $token
+    "delivery" => "sms",
+    "token" => $token,
+    "api_status" => $status,
+    "api_message_id" => $result['data']['message_id'] ?? null,
+    "api_full_response" => $result
 ]);
+    } else {
+        echo json_encode([
+    "status" => "error",
+    "delivery" => "sms",
+    "api_status" => $status,
+    "api_full_response" => $result
+]);
+    }
+
+    exit;
+}
