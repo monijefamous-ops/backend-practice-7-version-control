@@ -1,0 +1,1429 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Student Portal</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Poppins', sans-serif;
+        }
+
+        body {
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            background: linear-gradient(135deg, #0f2027, #203a43, #2c5364);
+        }
+
+        /* MAIN WRAPPER */
+        .main-wrapper {
+            flex: 1;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px 20px;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 700px;
+        }
+
+        /* SEARCH BOX */
+        .search-box {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 15px;
+        }
+
+        input, select {
+            flex: 1;
+            padding: 15px 18px;
+            border-radius: 12px;
+            border: none;
+            font-size: 15px;
+            background: rgba(255,255,255,0.1);
+            color: white;
+            outline: none;
+            backdrop-filter: blur(10px);
+        }
+
+        select option {
+            background: #2c5364;
+            color: white;
+        }
+
+        input::placeholder {
+            color: rgba(255,255,255,0.7);
+        }
+
+        button {
+            padding: 15px 22px;
+            border-radius: 12px;
+            border: none;
+            font-weight: 600;
+            cursor: pointer;
+            background: linear-gradient(135deg, #00f5a0, #00d9f5);
+            color: #000;
+            transition: 0.3s ease;
+        }
+
+        button:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 25px rgba(0,0,0,0.3);
+        }
+
+        /* CARD */
+        .card {
+            background: rgba(255,255,255,0.08);
+            backdrop-filter: blur(20px);
+            border-radius: 20px;
+            padding: 15px;
+            color: white;
+            box-shadow: 0 20px 50px rgba(0,0,0,0.4);
+            animation: fadeIn 0.4s ease-in-out;
+        }
+
+        .profile-header {
+            text-align: center;
+            margin-bottom: 15px;
+        }
+
+        .profile-header img {
+            width: 150px;
+            height: 150px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 5px solid rgba(255,255,255,0.3);
+            margin-bottom: 10px;
+        }
+
+        .profile-header h2 {
+            font-weight: 600;
+            margin-bottom: 2px;
+        }
+
+        .profile-header span {
+            font-size: 14px;
+            opacity: 0.8;
+        }
+
+        .info-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 6px;
+        }
+
+        .info-box {
+            background: rgba(255,255,255,0.05);
+            padding: 5px;
+            border-radius: 12px;
+            font-size: 14px;
+        }
+
+        .info-box strong {
+            display: block;
+            font-size: 13px;
+            opacity: 0.7;
+            margin-bottom: 5px;
+        }
+
+        .error {
+            text-align: center;
+            color: #ff8080;
+            font-weight: 600;
+        }
+
+        .loader {
+            text-align: center;
+            color: white;
+            font-weight: 500;
+        }
+
+        footer {
+            background: rgba(0,0,0,0.4);
+            backdrop-filter: blur(10px);
+            text-align: center;
+            padding: 25px 15px;
+            color: white;
+        }
+
+        footer p {
+            font-size: 14px;
+            margin-bottom: 10px;
+        }
+
+        .footer-links a {
+            color: white;
+            text-decoration: none;
+            margin: 0 10px;
+            font-size: 14px;
+            padding: 6px 14px;
+            border-radius: 30px;
+            background: rgba(255,255,255,0.1);
+            transition: 0.3s;
+        }
+
+        .footer-links a:hover {
+            background: #00d9f5;
+            color: black;
+            transform: translateY(-3px);
+        }
+
+        #scrollTop {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background: #00d9f5;
+            color: black;
+            padding: 10px 15px;
+            border-radius: 50%;
+            cursor: pointer;
+            display: none;
+            font-weight: bold;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(15px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @media(max-width: 600px) {
+            .info-grid {
+                grid-template-columns: 1fr;
+            }
+            .search-box {
+                flex-direction: column;
+            }
+        }
+
+        #menuToggle {
+            position: fixed;
+            top: 20px;
+            left: 20px;
+            z-index: 1200;
+            background: rgba(0,0,0,0.5);
+            color: white;
+            border: none;
+            padding: 10px 14px;
+            border-radius: 10px;
+            cursor: pointer;
+        }
+
+        .sidebar {
+            position: fixed;
+            left: -260px;
+            top: 0;
+            width: 240px;
+            height: 100vh;
+            background: rgba(255,255,255,0.05);
+            backdrop-filter: blur(20px);
+            padding: 20px;
+            color: white;
+            transition: 0.3s ease;
+            z-index: 1100;
+        }
+
+        .sidebar.active {
+            left: 0;
+        }
+
+        .sidebar-close {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            background: rgba(255,255,255,0.1);
+            border: none;
+            color: white;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+            transition: 0.3s;
+        }
+
+        .sidebar-close:hover {
+            background: #ff8080;
+            transform: rotate(180deg);
+        }
+
+        @media(max-width:768px) {
+            .sidebar {
+                width: 220px;
+            }
+        }
+
+        .sidebar ul {
+            list-style: none;
+            margin-top: 30px;
+        }
+
+        .sidebar li {
+            padding: 12px;
+            border-radius: 12px;
+            cursor: pointer;
+            margin-bottom: 10px;
+            transition: 0.3s;
+        }
+
+        .sidebar li:hover {
+            background: rgba(255,255,255,0.1);
+        }
+        
+        .sidebar li.active {
+            background: rgba(0,245,160,0.2);
+            border-left: 3px solid #00f5a0;
+        }
+
+        .top-profile {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            display: none;
+        }
+
+        .top-profile img {
+            width: 45px;
+            height: 45px;
+            border-radius: 50%;
+            cursor: pointer;
+            border: 2px solid #00f5a0;
+        }
+
+        .profile-menu {
+            display: none;
+            position: absolute;
+            right: 0;
+            background: rgba(0,0,0,0.8);
+            padding: 10px;
+            border-radius: 12px;
+            min-width: 150px;
+        }
+
+        .profile-menu div {
+            padding: 8px 12px;
+            cursor: pointer;
+            color: white;
+        }
+
+        .profile-menu div:hover {
+            background: rgba(255,255,255,0.1);
+        }
+
+        table {
+            color: white;
+            border-collapse: collapse;
+        }
+
+        th, td {
+            padding: 8px;
+            text-align: left;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+        }
+
+        .edit-btn {
+            padding: 5px 10px;
+            margin-right: 5px;
+        }
+
+        .pagination button {
+            padding: 5px 10px;
+            margin: 0 2px;
+        }
+    </style>
+</head>
+<body>
+    <button id="menuToggle" onclick="toggleSidebar()">
+        <i class="fas fa-bars"></i>
+    </button>
+    
+    <div class="main-wrapper">
+        <div class="container">
+            <!-- LOGIN SECTION -->
+            <div id="loginSection" class="search-box">
+                <input type="text" id="username" placeholder="Username">
+                <input type="password" id="password" placeholder="Password">
+                <button onclick="login()">Login</button>
+                <div style="text-align:center; margin-top:10px;">
+                    <a href="#" onclick="showForgot()" style="color:#00f5a0;">Forgot Password?</a>
+                </div>
+            </div>
+
+            <!-- FORGOT PASSWORD SECTION -->
+            <div id="forgotSection" style="display:none;">
+                <!-- STEP 1: ENTER USERNAME -->
+                <div id="step1">
+                    <h3 style="color:white;">Forgot Password</h3>
+                    <input type="text" id="fpUsername" placeholder="Enter Username" style="margin-bottom:10px;">
+                    <select id="deliveryMethod" style="margin-bottom:10px; width:100%;">
+                        <option value="email">Send via Email</option>
+                        <option value="sms">Send via SMS</option>
+                    </select>
+                    <button onclick="generateToken()" style="width:100%; margin-bottom:5px;">Generate Reset Token</button>
+                    <button onclick="backToLogin()" style="width:100%;">Back to Login</button>
+                </div>
+
+                <!-- STEP 2: SHOW TOKEN -->
+                <div id="step2" style="display:none;">
+                    <h3 style="color:white;">Check Your Email / SMS</h3>
+                    <input type="text" id="generatedTokev" readonly style="margin-bottom:5px;">
+                    <h3 style="color:white;">Your Reset Token</h3>
+                    <input type="text" id="generatedToken" readonly style="margin-bottom:5px;">
+                    <button onclick="copyToken()" style="width:100%; margin-bottom:5px;">Copy</button>
+                    <p id="countdown" style="color:white;"></p>
+                    <button onclick="goToVerify()" style="width:100%; margin-bottom:5px;">Next</button>
+                    <button onclick="backToLogin()" style="width:100%;">Back to Login</button>
+                </div>
+
+                <!-- STEP 3: VERIFY TOKEN -->
+                <div id="step3" style="display:none;">
+                    <h3 style="color:white;">Verify Token</h3>
+                    <input type="text" id="verifyTokenInput" placeholder="Enter Reset Token" style="margin-bottom:10px;">
+                    <button onclick="verifyToken()" style="width:100%; margin-bottom:5px;">Verify</button>
+                    <button onclick="goToStep(2)" style="width:100%; margin-bottom:5px;">Back</button>
+                    <button onclick="backToLogin()" style="width:100%;">Back to Login</button>
+                </div>
+
+                <!-- STEP 4: NEW PASSWORD -->
+                <div id="step4" style="display:none;">
+                    <h3 style="color:white;">Set New Password</h3>
+                    <input type="password" id="newPassword" placeholder="New Password" style="margin-bottom:10px;">
+                    <input type="password" id="confirmPassword" placeholder="Confirm Password" style="margin-bottom:10px;">
+                    <button onclick="resetPassword()" style="width:100%; margin-bottom:5px;">Change Password</button>
+                    <button onclick="goToStep(3)" style="width:100%; margin-bottom:5px;">Back</button>
+                    <button onclick="backToLogin()" style="width:100%;">Back to Login</button>
+                </div>
+
+                <!-- STEP 5: RESULT -->
+                <div id="step5" style="display:none;">
+                    <h3 id="resetMessage" style="color:white;"></h3>
+                    <button onclick="backToLogin()" style="width:100%;">Back to Login</button>
+                </div>
+            </div>
+
+            <!-- TOP PROFILE -->
+            <div class="top-profile" id="topProfile">
+                <img id="profilePic" src="images/default.png" onclick="toggleProfileMenu()">
+                <div class="profile-menu" id="profileMenu">
+                    <div onclick="viewMyProfile()">View Profile</div>
+                    <div onclick="logout()">Logout</div>
+                </div>
+            </div>
+
+            <!-- SIDEBAR -->
+            <div class="sidebar" id="sidebar">
+                <button class="sidebar-close" onclick="toggleSidebar()">
+                    <i class="fas fa-arrow-left"></i>
+                </button>
+                <div class="sidebar-header">
+                    <h3>Portal</h3>
+                </div>
+                <ul>
+                    <li onclick="loadDashboard()"><i class="fas fa-home"></i> Dashboard</li>
+                    <li onclick="loadUsers()"><i class="fas fa-users"></i> Users</li>
+                    <li onclick="loadDepartments()"><i class="fas fa-building"></i> Departments</li>
+                    <li onclick="loadClasses()"><i class="fas fa-layer-group"></i> Classes</li>
+                </ul>
+            </div>
+
+            <!-- SEARCH SECTION -->
+            <div id="searchSection" class="search-box" style="display:none;">
+                <input type="text" id="reg" placeholder="Enter Registration Number">
+                <button onclick="searchStudent()">Search</button>
+            </div>
+
+            <!-- SESSION CONTROLS -->
+            <div id="sessionControls" style="display:none; text-align:center; margin-bottom:15px;">
+                <button onclick="cancelSession()" style="background:#ff8080;">Cancel Session</button>
+                <h3 id="timer" style="margin-top:10px; color:white;"></h3>
+            </div>
+
+            <!-- RESULT AREA -->
+            <div id="result"></div>
+        </div>
+    </div>
+
+    <footer>
+        <p>All Rights Reserved. &copy; <span id="year"></span> Designed By <strong>Okafor Paschal Tobechukwu</strong>, Anambra State</p>
+        <div class="footer-links">
+            <a href="https://wa.me/2349153105037?text=I%20need%20your%20help%20with%20developing%20my%20project%20code" target="_blank" title="Contact on WhatsApp"><i class="fab fa-whatsapp"></i> WhatsApp</a>
+            <a href="tel:+2349153105037" title="Call Paschal"><i class="fas fa-phone"></i> Call</a>
+            <a href="mailto:paschaltee57pio@gmail.com?subject=Project%20Help&body=I%20need%20your%20help%20with%20developing%20my%20project%20code" title="Send Email"><i class="fas fa-envelope"></i> Email</a>
+        </div>
+    </footer>
+
+    <div id="scrollTop" onclick="window.scrollTo({top:0,behavior:'smooth'})">↑</div>
+
+    <script>
+        let authToken = localStorage.getItem("authToken");
+        let currentUser = null;
+        let interval;
+        let resetToken = "";
+        let resetUsername = "";
+        let countdownInterval;
+
+        // Set current year in footer
+        document.getElementById("year").textContent = new Date().getFullYear();
+
+        // Helper function to safely get elements
+        function getElement(id) {
+            return document.getElementById(id);
+        }
+
+        // Helper function to make API calls with correct path
+        async function apiCall(url, options = {}) {
+
+    options.headers = {
+        ...(options.headers || {}),
+        'Authorization': 'Bearer ' + authToken
+    };
+
+    const response = await fetch(url, options);
+
+    const text = await response.text();
+
+    if (text.trim().startsWith('<')) {
+        console.error("Wrong path! HTML returned instead of JSON.");
+        throw new Error("Server returned HTML instead of JSON");
+    }
+
+    return JSON.parse(text);
+}
+
+        // Login function
+        function login() {
+            let username = getElement("username")?.value.trim();
+            let password = getElement("password")?.value.trim();
+
+            if (!username || !password) {
+                alert("Enter username and password");
+                return;
+            }
+
+            // Show loading
+            getElement("result").innerHTML = '<div class="loader">Logging in...</div>';
+
+            fetch("api/login.php", {  // Changed from "api/login.php" to "login.php"
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ username, password })
+            })
+            .then(res => res.text())
+            .then(text => {
+                try {
+                    // Check if response is HTML
+                    if (text.trim().startsWith('<')) {
+                        console.error('Received HTML instead of JSON:', text.substring(0, 200));
+                        throw new Error('Server returned HTML error page. Check if PHP files are in the correct location.');
+                    }
+                    
+                    const data = JSON.parse(text);
+                    
+                    if (data.status === "success") {
+                        authToken = data.token;
+                        currentUser = data.user;
+                        localStorage.setItem("authToken", data.token);
+                        
+                        // Hide login/forgot sections
+                        if (getElement("loginSection")) getElement("loginSection").style.display = "none";
+                        if (getElement("forgotSection")) getElement("forgotSection").style.display = "none";
+                        
+                        // Show authenticated UI elements
+                        if (getElement("searchSection")) getElement("searchSection").style.display = "flex";
+                        if (getElement("topProfile")) getElement("topProfile").style.display = "block";
+                        if (getElement("menuToggle")) getElement("menuToggle").style.display = "block";
+                        if (getElement("sidebar")) getElement("sidebar").classList.remove("active");
+                        
+                        loadProfileImage();
+                        loadDashboard();
+                        checkActiveSession();
+                        
+                        // Clear loading
+                        getElement("result").innerHTML = '';
+                    } else {
+                        getElement("result").innerHTML = `<div class="error">${data.message || "Invalid credentials"}</div>`;
+                    }
+                } catch (e) {
+                    console.error("Parse error:", e);
+                    getElement("result").innerHTML = '<div class="error">Server error.</div>';
+                }
+            })
+            .catch(error => {
+                console.error("Login error:", error);
+                getElement("result").innerHTML = '<div class="error">Login failed. Please try again.</div>';
+            });
+        }
+
+        // Load profile image
+        function loadProfileImage() {
+            if (!authToken) return;
+            
+            apiCall("api/get_profile.php")
+            .then(data => {
+                if (data.status === "success" && getElement("profilePic")) {
+                    getElement("profilePic").src = data.image || "images/default.png";
+                }
+            })
+            .catch(() => {
+                if (getElement("profilePic")) {
+                    getElement("profilePic").src = "images/default.png";
+                }
+            });
+        }
+
+        // Verify token on load
+        function verifyTokenAndLoad() {
+            apiCall("api/verify_token.php")
+            .then(data => {
+                if (data.status === "valid") {
+                    currentUser = data.user;
+                    
+                    // Hide login/forgot sections
+                    if (getElement("loginSection")) getElement("loginSection").style.display = "none";
+                    if (getElement("forgotSection")) getElement("forgotSection").style.display = "none";
+                    
+                    // Show authenticated UI elements
+                    if (getElement("searchSection")) getElement("searchSection").style.display = "flex";
+                    if (getElement("topProfile")) getElement("topProfile").style.display = "block";
+                    if (getElement("menuToggle")) getElement("menuToggle").style.display = "block";
+                    
+                    loadProfileImage();
+                    loadDashboard();
+                    checkActiveSession();
+                } else {
+                    logout();
+                }
+            })
+            .catch(() => {
+                logout();
+            });
+        }
+
+        // Toggle sidebar
+        function toggleSidebar() {
+            const sidebar = getElement("sidebar");
+            const menuBtn = getElement("menuToggle");
+            
+            if (sidebar && menuBtn) {
+                sidebar.classList.toggle("active");
+                menuBtn.innerHTML = sidebar.classList.contains("active") ? 
+                    '<i class="fas fa-times"></i>' : 
+                    '<i class="fas fa-bars"></i>';
+            }
+        }
+
+        // Toggle profile menu
+        function toggleProfileMenu() {
+            const menu = getElement("profileMenu");
+            if (menu) {
+                menu.style.display = menu.style.display === "block" ? "none" : "block";
+            }
+        }
+
+        // Close profile menu when clicking outside
+        document.addEventListener("click", function(e) {
+            if (!e.target.closest(".top-profile")) {
+                const menu = getElement("profileMenu");
+                if (menu) menu.style.display = "none";
+            }
+        });
+
+        // Logout function
+        function logout() {
+            if (authToken) {
+                apiCall("api/logout.php", { method: "POST" })
+                .catch(() => {})
+                .finally(() => {
+                    localStorage.removeItem("authToken");
+                    authToken = null;
+                    currentUser = null;
+                    
+                    // Show login, hide authenticated UI
+                    if (getElement("loginSection")) getElement("loginSection").style.display = "block";
+                    if (getElement("forgotSection")) getElement("forgotSection").style.display = "none";
+                    if (getElement("searchSection")) getElement("searchSection").style.display = "none";
+                    if (getElement("topProfile")) getElement("topProfile").style.display = "none";
+                    if (getElement("menuToggle")) getElement("menuToggle").style.display = "none";
+                    if (getElement("sidebar")) getElement("sidebar").classList.remove("active");
+                    if (getElement("result")) getElement("result").innerHTML = "";
+                    
+                    // Reset menu button icon
+                    if (getElement("menuToggle")) {
+                        getElement("menuToggle").innerHTML = '<i class="fas fa-bars"></i>';
+                    }
+                });
+            } else {
+                // Already logged out
+                if (getElement("loginSection")) getElement("loginSection").style.display = "block";
+                if (getElement("topProfile")) getElement("topProfile").style.display = "none";
+            }
+        }
+
+        // Show forgot password
+        function showForgot() {
+            if (getElement("loginSection")) getElement("loginSection").style.display = "none";
+            if (getElement("forgotSection")) getElement("forgotSection").style.display = "block";
+            
+            // Reset steps
+            if (getElement("step1")) getElement("step1").style.display = "block";
+            if (getElement("step2")) getElement("step2").style.display = "none";
+            if (getElement("step3")) getElement("step3").style.display = "none";
+            if (getElement("step4")) getElement("step4").style.display = "none";
+            if (getElement("step5")) getElement("step5").style.display = "none";
+        }
+
+        // Back to login
+        function backToLogin() {
+            if (getElement("forgotSection")) getElement("forgotSection").style.display = "none";
+            if (getElement("loginSection")) getElement("loginSection").style.display = "block";
+            
+            if (countdownInterval) {
+                clearInterval(countdownInterval);
+            }
+        }
+
+        // Generate reset token
+        function generateToken() {
+            let username = getElement("fpUsername")?.value.trim();
+            let method = getElement("deliveryMethod")?.value;
+
+            if (!username) {
+                alert("Enter username");
+                return;
+            }
+
+            fetch("api/forgot_password.php", {  // Changed from "api/forgot_password.php"
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ username, method })
+            })
+            .then(res => res.text())
+            .then(text => {
+                try {
+                    if (text.trim().startsWith('<')) {
+                        throw new Error('Server returned HTML');
+                    }
+                    const data = JSON.parse(text);
+                    
+                    if (data.status === "success") {
+                        resetToken = data.token;
+                        resetUsername = username;
+
+                        if (getElement("generatedToken")) getElement("generatedToken").value = resetToken;
+                        if (getElement("generatedTokev")) getElement("generatedTokev").value = "Token sent via " + method.toUpperCase();
+
+                        if (getElement("step1")) getElement("step1").style.display = "none";
+                        if (getElement("step2")) getElement("step2").style.display = "block";
+
+                        start30SecCountdown();
+                    } else {
+                        alert(data.message || "Failed to generate token");
+                    }
+                } catch (e) {
+                    alert("Server error. Please try again.");
+                }
+            })
+            .catch(() => alert("Request failed"));
+        }
+
+        // Start 30 second countdown
+        function start30SecCountdown() {
+            let seconds = 30;
+            
+            const countdownEl = getElement("countdown");
+            if (countdownEl) countdownEl.innerText = "Token visible for 30 seconds";
+
+            if (countdownInterval) {
+                clearInterval(countdownInterval);
+            }
+
+            countdownInterval = setInterval(() => {
+                seconds--;
+                if (countdownEl) countdownEl.innerText = "Token visible for " + seconds + " seconds";
+
+                if (seconds <= 0) {
+                    clearInterval(countdownInterval);
+                    const tokenEl = getElement("generatedToken");
+                    if (tokenEl) {
+                        tokenEl.type = "password";
+                        tokenEl.value = "••••••";
+                    }
+                    if (countdownEl) countdownEl.innerText = "Token hidden for security.";
+                    goToVerify();
+                }
+            }, 1000);
+        }
+
+        // Copy token
+        function copyToken() {
+            let input = getElement("generatedToken");
+            if (input) {
+                input.select();
+                document.execCommand("copy");
+                alert("Copied!");
+            }
+        }
+
+        // Go to verify step
+        function goToVerify() {
+            if (countdownInterval) {
+                clearInterval(countdownInterval);
+            }
+            if (getElement("step2")) getElement("step2").style.display = "none";
+            if (getElement("step3")) getElement("step3").style.display = "block";
+        }
+
+        // Go to specific step
+        function goToStep(stepNumber) {
+            for (let i = 1; i <= 5; i++) {
+                const step = getElement("step" + i);
+                if (step) step.style.display = "none";
+            }
+            const step = getElement("step" + stepNumber);
+            if (step) step.style.display = "block";
+        }
+
+        // Verify token
+        function verifyToken() {
+            let entered = getElement("verifyTokenInput")?.value.trim();
+
+            fetch("api/verify_reset_token.php?token=" + encodeURIComponent(entered))  // Changed from "api/verify_reset_token.php"
+            .then(res => res.text())
+            .then(text => {
+                try {
+                    if (text.trim().startsWith('<')) {
+                        throw new Error('Server returned HTML');
+                    }
+                    const data = JSON.parse(text);
+                    
+                    if (data.status === "valid") {
+                        if (getElement("step3")) getElement("step3").style.display = "none";
+                        if (getElement("step4")) getElement("step4").style.display = "block";
+                    } else {
+                        alert("Invalid or expired token");
+                    }
+                } catch (e) {
+                    alert("Server error");
+                }
+            });
+        }
+
+        // Reset password
+        function resetPassword() {
+            let pass1 = getElement("newPassword")?.value.trim();
+            let pass2 = getElement("confirmPassword")?.value.trim();
+
+            if (pass1 !== pass2) {
+                alert("Passwords do not match");
+                return;
+            }
+
+            if (pass1.length < 6) {
+                alert("Password must be at least 6 characters");
+                return;
+            }
+
+            let token = getElement("verifyTokenInput")?.value.trim();
+
+            fetch("api/reset_password.php", {  // Changed from "api/reset_password.php"
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ token, new_password: pass1 })
+            })
+            .then(res => res.text())
+            .then(text => {
+                try {
+                    if (text.trim().startsWith('<')) {
+                        throw new Error('Server returned HTML');
+                    }
+                    const data = JSON.parse(text);
+                    
+                    if (getElement("step4")) getElement("step4").style.display = "none";
+                    if (getElement("step5")) getElement("step5").style.display = "block";
+
+                    const msgEl = getElement("resetMessage");
+                    if (msgEl) {
+                        if (data.status === "success") {
+                            msgEl.innerText = "Password successfully changed!";
+                        } else {
+                            msgEl.innerText = "Token invalid or expired.";
+                        }
+                    }
+                } catch (e) {
+                    alert("Server error");
+                }
+            });
+        }
+
+        // Load Dashboard
+        function loadDashboard() {
+            setActiveMenu("loadDashboard");
+            
+            apiCall("api/get_dashboard.php")
+            .then(data => {
+                if (data.status === "success") {
+                    let html = `
+                        <div class="card">
+                            <div class="profile-header">
+                                <img src="${data.user?.image || 'images/default.png'}">
+                                <h2>Welcome, ${data.user?.first_name || ''} ${data.user?.last_name || ''}!</h2>
+                                <span>${data.user?.role?.toUpperCase() || ''} | ${data.user?.email || ''}</span>
+                            </div>
+                            
+                            <div class="info-grid">
+                                <div class="info-box">
+                                    <strong>Total Users</strong>
+                                    <h2>${data.stats?.total_users || 0}</h2>
+                                </div>
+                                <div class="info-box">
+                                    <strong>Lecturers</strong>
+                                    <h2>${data.stats?.total_lecturers || 0}</h2>
+                                </div>
+                                <div class="info-box">
+                                    <strong>Students</strong>
+                                    <h2>${data.stats?.total_students || 0}</h2>
+                                </div>
+                                <div class="info-box">
+                                    <strong>Departments</strong>
+                                    <h2>${data.stats?.total_departments || 0}</h2>
+                                </div>
+                                <div class="info-box">
+                                    <strong>Classes</strong>
+                                    <h2>${data.stats?.total_classes || 0}</h2>
+                                </div>
+                                <div class="info-box">
+                                    <strong>Member Since</strong>
+                                    <h2>${data.user?.created_at ? new Date(data.user.created_at).toLocaleDateString() : '-'}</h2>
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                    
+                    if (getElement("result")) getElement("result").innerHTML = html;
+                } else {
+                    if (getElement("result")) getElement("result").innerHTML = '<div class="error">Failed to load dashboard</div>';
+                }
+            })
+            .catch(() => {
+                if (getElement("result")) getElement("result").innerHTML = '<div class="error">Failed to load dashboard</div>';
+            });
+        }
+
+        // Load Users
+        function loadUsers(page = 1) {
+            setActiveMenu("loadUsers");
+            
+            if (getElement("result")) {
+                getElement("result").innerHTML = `
+                    <div class="card">
+                        <h3>Users</h3>
+                        <div style="display:flex;gap:10px;margin-bottom:10px;flex-wrap:wrap;">
+                            <select id="filterRole">
+                                <option value="">All Roles</option>
+                                <option value="admin">Admin</option>
+                                <option value="lecturer">Lecturer</option>
+                                <option value="course_rep">Course Rep</option>
+                                <option value="student">Student</option>
+                            </select>
+                            <select id="limitSelect" onchange="loadUsers(1)">
+                                <option value="10">10</option>
+                                <option value="20">20</option>
+                                <option value="50">50</option>
+                                <option value="100">100</option>
+                            </select>
+                            <button onclick="loadUsers(1)">Filter</button>
+                            <button onclick="showAddUser()">Add User</button>
+                        </div>
+                        <div id="usersTable">
+                            <div class="loader">Loading...</div>
+                        </div>
+                    </div>
+                `;
+            }
+
+            let limit = getElement("limitSelect")?.value || 10;
+            let role = getElement("filterRole")?.value || "";
+
+            apiCall(`api/get_users.php?page=${page}&limit=${limit}&role=${encodeURIComponent(role)}`)
+            .then(data => {
+                if (data.status === "success") {
+                    let html = `<table width="100%">`;
+                    html += `<tr><th>Name</th><th>Role</th><th>Email</th><th>Age</th><th>Action</th></tr>`;
+
+                    if (data.data && data.data.length > 0) {
+                        data.data.forEach(u => {
+                            html += `
+                            <tr>
+                                <td>${u.first_name || ''} ${u.last_name || ''}</td>
+                                <td>${u.role || ''}</td>
+                                <td>${u.email || ''}</td>
+                                <td>${u.age || '-'}</td>
+                                <td>
+                                    <button onclick="editUser(${u.id})" class="edit-btn">Edit</button>
+                                    <button onclick="deleteUser(${u.id})" style="background:#ff8080">Delete</button>
+                                </td>
+                            </tr>`;
+                        });
+                    } else {
+                        html += `<tr><td colspan="5" style="text-align:center;">No users found</td></tr>`;
+                    }
+
+                    html += "</table>";
+                    
+                    // Add pagination
+                    if (data.pagination && data.pagination.total_pages > 1) {
+                        html += '<div class="pagination" style="margin-top:20px;text-align:center;">';
+                        for (let i = 1; i <= data.pagination.total_pages; i++) {
+                            html += `<button onclick="loadUsers(${i})" ${i === page ? 'style="background:#00d9f5;"' : ''}>${i}</button>`;
+                        }
+                        html += '</div>';
+                    }
+                    
+                    const usersTable = getElement("usersTable");
+                    if (usersTable) usersTable.innerHTML = html;
+                } else {
+                    const usersTable = getElement("usersTable");
+                    if (usersTable) usersTable.innerHTML = '<div class="error">Failed to load users</div>';
+                }
+            })
+            .catch(() => {
+                const usersTable = getElement("usersTable");
+                if (usersTable) usersTable.innerHTML = '<div class="error">Failed to load users</div>';
+            });
+        }
+
+        // Show Add User Form
+        function showAddUser() {
+            apiCall("api/get_departments.php")
+            .then(depts => {
+                let deptOptions = '<option value="">Select Department</option>';
+                if (depts.status === "success" && depts.data) {
+                    depts.data.forEach(d => {
+                        deptOptions += `<option value="${d.id}">${d.name}</option>`;
+                    });
+                }
+
+                if (getElement("result")) {
+                    getElement("result").innerHTML = `
+                    <div class="card">
+                        <h3>Add User</h3>
+                        
+                        <input id="fname" placeholder="First Name" style="margin-bottom:10px;">
+                        <input id="lname" placeholder="Last Name" style="margin-bottom:10px;">
+                        <input id="email" placeholder="Email" style="margin-bottom:10px;">
+                        <input id="newUsername" placeholder="Username" style="margin-bottom:10px;">
+                        <input type="password" id="newPassword" placeholder="Password" style="margin-bottom:10px;">
+                        
+                        <select id="role" style="margin-bottom:10px;width:100%;padding:12px;background:rgba(255,255,255,0.1);color:white;border:none;border-radius:8px;">
+                            <option value="student">Student</option>
+                            <option value="course_rep">Course Rep</option>
+                            <option value="lecturer">Lecturer</option>
+                            <option value="admin">Admin</option>
+                        </select>
+
+                        <select id="department" style="margin-bottom:10px;width:100%;padding:12px;background:rgba(255,255,255,0.1);color:white;border:none;border-radius:8px;" onchange="loadClassesForDepartment(this.value)">
+                            ${deptOptions}
+                        </select>
+                        
+                        <select id="class" style="margin-bottom:10px;width:100%;padding:12px;background:rgba(255,255,255,0.1);color:white;border:none;border-radius:8px;">
+                            <option value="">Select Class</option>
+                        </select>
+
+                        <button onclick="saveUser()" style="width:100%;">Save User</button>
+                        <button onclick="loadUsers()" style="width:100%;margin-top:10px;background:rgba(255,255,255,0.2);">Cancel</button>
+                    </div>
+                    `;
+                }
+            });
+        }
+
+        // Load Classes for Department
+        function loadClassesForDepartment(deptId) {
+            if (!deptId) return;
+            
+            apiCall(`api/get_classes.php?department_id=${deptId}`)
+            .then(data => {
+                let options = '<option value="">Select Class</option>';
+                if (data.status === "success" && data.data) {
+                    data.data.forEach(c => {
+                        options += `<option value="${c.id}">${c.name}</option>`;
+                    });
+                }
+                const classSelect = getElement("class");
+                if (classSelect) classSelect.innerHTML = options;
+            });
+        }
+
+        // Save User (placeholder)
+        function saveUser() {
+            alert("Save user functionality - to be implemented");
+        }
+
+        // Edit User (placeholder)
+        function editUser(userId) {
+            alert("Edit user " + userId + " - to be implemented");
+        }
+
+        // Delete User (placeholder)
+        function deleteUser(userId) {
+            if (confirm("Are you sure you want to delete this user?")) {
+                alert("Delete user " + userId + " - to be implemented");
+            }
+        }
+
+        // Load Departments
+        function loadDepartments() {
+            setActiveMenu("loadDepartments");
+            
+            apiCall("api/get_departments.php")
+            .then(data => {
+                if (data.status === "success") {
+                    let html = `
+                        <div class="card">
+                            <h3>Departments</h3>
+                            <div class="table-container">
+                                <table width="100%">
+                                    <tr>
+                                        <th>ID</th>
+                                        <th>Name</th>
+                                        <th>Code</th>
+                                        <th>Classes</th>
+                                    </tr>
+                    `;
+                    
+                    if (data.data && data.data.length > 0) {
+                        data.data.forEach(d => {
+                            html += `
+                                <tr>
+                                    <td>${d.id}</td>
+                                    <td>${d.name}</td>
+                                    <td>${d.code || '-'}</td>
+                                    <td>${d.class_count || 0}</td>
+                                </tr>
+                            `;
+                        });
+                    } else {
+                        html += `<tr><td colspan="4" style="text-align:center;">No departments found</td></tr>`;
+                    }
+                    
+                    html += `</table></div></div>`;
+                    if (getElement("result")) getElement("result").innerHTML = html;
+                }
+            });
+        }
+
+        // Load Classes
+        function loadClasses() {
+            setActiveMenu("loadClasses");
+            
+            apiCall("api/get_classes.php")
+            .then(data => {
+                if (data.status === "success") {
+                    let html = `
+                        <div class="card">
+                            <h3>Classes</h3>
+                            <div class="table-container">
+                                <table width="100%">
+                                    <tr>
+                                        <th>ID</th>
+                                        <th>Name</th>
+                                        <th>Code</th>
+                                        <th>Department</th>
+                                        <th>Level</th>
+                                    </tr>
+                    `;
+                    
+                    if (data.data && data.data.length > 0) {
+                        data.data.forEach(c => {
+                            html += `
+                                <tr>
+                                    <td>${c.id}</td>
+                                    <td>${c.name}</td>
+                                    <td>${c.code || '-'}</td>
+                                    <td>${c.department_name || '-'}</td>
+                                    <td>${c.level || '-'}</td>
+                                </tr>
+                            `;
+                        });
+                    } else {
+                        html += `<tr><td colspan="5" style="text-align:center;">No classes found</td></tr>`;
+                    }
+                    
+                    html += `</table></div></div>`;
+                    if (getElement("result")) getElement("result").innerHTML = html;
+                }
+            });
+        }
+
+        // View My Profile
+        function viewMyProfile() {
+            setActiveMenu("viewMyProfile");
+            
+            apiCall("api/get_my_profile.php")
+            .then(data => {
+                if (data.status === "success") {
+                    let u = data.user || {};
+                    if (getElement("result")) {
+                        getElement("result").innerHTML = `
+                        <div class="card">
+                            <div class="profile-header">
+                                <img src="${u.image || 'images/default.png'}" onclick="document.getElementById('profileImageInput')?.click()" style="cursor:pointer;">
+                                <h2>${u.first_name || ''} ${u.last_name || ''}</h2>
+                                <span>${u.role ? u.role.toUpperCase() : ''} | ${u.email || ''}</span>
+                            </div>
+                            
+                            <input type="file" id="profileImageInput" accept="image/*" style="display:none;" onchange="uploadProfileImage(this)">
+                            
+                            <div class="info-grid">
+                                <div class="info-box"><strong>Email</strong> ${u.email || '-'}</div>
+                                <div class="info-box"><strong>Phone</strong> ${u.phone || '-'}</div>
+                                <div class="info-box"><strong>Department</strong> ${u.department || '-'}</div>
+                                <div class="info-box"><strong>Class</strong> ${u.class || '-'}</div>
+                                <div class="info-box"><strong>Age</strong> ${u.age || '-'}</div>
+                                <div class="info-box"><strong>Sex</strong> ${u.sex || '-'}</div>
+                            </div>
+                            
+                            <div style="margin-top:20px;display:flex;gap:10px;">
+                                <input id="editEmail" placeholder="Email" value="${u.email || ''}" style="flex:1;">
+                                <input id="editPhone" placeholder="Phone" value="${u.phone || ''}" style="flex:1;">
+                            </div>
+                            <button onclick="updateProfile()" style="width:100%;margin-top:10px;">Update Profile</button>
+                        </div>
+                        `;
+                    }
+                }
+            });
+        }
+
+        // Upload Profile Image
+        function uploadProfileImage(input) {
+            if (input.files && input.files[0]) {
+                let formData = new FormData();
+                formData.append("image", input.files[0]);
+                
+                apiCall("api/upload_image.php", {
+                    method: "POST",
+                    body: formData,
+                    headers: {} // Let browser set content-type for FormData
+                })
+                .then(data => {
+                    if (data.status === "success") {
+                        alert("Image uploaded successfully!");
+                        loadProfileImage();
+                        viewMyProfile();
+                    } else {
+                        alert("Failed to upload image");
+                    }
+                })
+                .catch(() => {
+                    alert("Failed to upload image");
+                });
+            }
+        }
+
+        // Update Profile
+        function updateProfile() {
+            let email = getElement("editEmail")?.value;
+            let phone = getElement("editPhone")?.value;
+            
+            if (!email) return;
+            
+            let formData = new FormData();
+            formData.append("email", email);
+            formData.append("phone", phone || "");
+            
+            apiCall("api/update_profile.php", {
+                method: "POST",
+                body: formData,
+                headers: {} // Let browser set content-type for FormData
+            })
+            .then(data => {
+                if (data.status === "success") {
+                    alert("Profile updated successfully!");
+                    viewMyProfile();
+                } else {
+                    alert("Failed to update profile");
+                }
+            })
+            .catch(() => {
+                alert("Failed to update profile");
+            });
+        }
+
+        // Search Student
+        function searchStudent() {
+            let reg = getElement("reg")?.value.trim();
+            const resultDiv = getElement("result");
+
+            if (!reg) {
+                alert("Please enter a registration number");
+                return;
+            }
+
+            if (resultDiv) resultDiv.innerHTML = `<div class="loader">Searching...</div>`;
+
+            apiCall("api/student.php?reg_number=" + encodeURIComponent(reg))
+            .then(data => {
+                if (data.status === "success") {
+                    if (getElement("searchSection")) getElement("searchSection").style.display = "none";
+                    if (getElement("sessionControls")) getElement("sessionControls").style.display = "block";
+
+                    let s = data.data;
+                    if (resultDiv) {
+                        resultDiv.innerHTML = `
+                            <div class="card">
+                                <div class="profile-header">
+                                    <img src="${s.image || 'images/default.png'}" alt="Student Image">
+                                    <h2>${s.first_name || ''} ${s.middle_name || ''} ${s.last_name || ''}</h2>
+                                    <span>${s.reg_number || ''}</span>
+                                </div>
+                                <div class="info-grid">
+                                    <div class="info-box"><strong>Department</strong> ${s.department || '-'}</div>
+                                    <div class="info-box"><strong>Class</strong> ${s.class || '-'}</div>
+                                    <div class="info-box"><strong>Age</strong> ${s.age || '-'}</div>
+                                    <div class="info-box"><strong>Sex</strong> ${s.sex || '-'}</div>
+                                    <div class="info-box"><strong>Email</strong> ${s.email || '-'}</div>
+                                    <div class="info-box"><strong>Phone</strong> ${s.phone || '-'}</div>
+                                </div>
+                            </div>
+                        `;
+                    }
+                    startTimer(data.remaining_time || 300);
+                } else if (data.status === "expired") {
+                    resetUI();
+                } else {
+                    if (resultDiv) resultDiv.innerHTML = `<div class="error">${data.message || 'Student not found'}</div>`;
+                }
+            })
+            .catch(() => {
+                if (resultDiv) resultDiv.innerHTML = `<div class="error">Something went wrong.</div>`;
+            });
+        }
+
+        // Start Timer
+        function startTimer(seconds) {
+            clearInterval(interval);
+            const timerEl = getElement("timer");
+            
+            interval = setInterval(() => {
+                if (seconds <= 0) {
+                    clearInterval(interval);
+                    resetUI();
+                    return;
+                }
+                if (timerEl) timerEl.innerText = "Session Time Remaining: " + seconds + " seconds";
+                seconds--;
+            }, 1000);
+        }
+
+        // Cancel Session
+        function cancelSession() {
+            apiCall("api/cancel_session.php")
+            .then(() => resetUI())
+            .catch(() => resetUI());
+        }
+
+        // Reset UI
+        function resetUI() {
+            if (getElement("searchSection")) getElement("searchSection").style.display = "flex";
+            if (getElement("sessionControls")) getElement("sessionControls").style.display = "none";
+            if (getElement("timer")) getElement("timer").innerText = "";
+            if (getElement("result")) getElement("result").innerHTML = "";
+            clearInterval(interval);
+        }
+
+        // Check Active Session
+        function checkActiveSession() {
+            if (!authToken) return;
+
+            apiCall("api/check_session.php")
+            .then(data => {
+                if (data.status === "active") {
+                    if (getElement("searchSection")) getElement("searchSection").style.display = "none";
+                    if (getElement("sessionControls")) getElement("sessionControls").style.display = "block";
+                    
+                    let s = data.data;
+                    if (getElement("result")) {
+                        getElement("result").innerHTML = `
+                            <div class="card">
+                                <div class="profile-header">
+                                    <img src="${s.image || 'images/default.png'}" alt="">
+                                    <h2>${s.first_name || ''} ${s.middle_name || ''} ${s.last_name || ''}</h2>
+                                    <span>${s.reg_number || ''}</span>
+                                </div>
+                                <div class="info-grid">
+                                    <div class="info-box"><strong>Department</strong> ${s.department || '-'}</div>
+                                    <div class="info-box"><strong>Class</strong> ${s.class || '-'}</div>
+                                    <div class="info-box"><strong>Age</strong> ${s.age || '-'}</div>
+                                    <div class="info-box"><strong>Sex</strong> ${s.sex || '-'}</div>
+                                    <div class="info-box"><strong>Email</strong> ${s.email || '-'}</div>
+                                    <div class="info-box"><strong>Phone</strong> ${s.phone || '-'}</div>
+                                </div>
+                            </div>
+                        `;
+                    }
+                    startTimer(data.remaining_time || 300);
+                }
+            })
+            .catch(() => {});
+        }
+
+        // Set Active Menu
+        function setActiveMenu(functionName) {
+            document.querySelectorAll(".sidebar li").forEach(li => {
+                li.classList.remove("active");
+                if (li.getAttribute("onclick")?.includes(functionName)) {
+                    li.classList.add("active");
+                }
+            });
+        }
+
+        // Scroll to top button
+        window.onscroll = function() {
+            const scrollTop = getElement("scrollTop");
+            if (scrollTop) {
+                scrollTop.style.display = document.documentElement.scrollTop > 200 ? "block" : "none";
+            }
+        };
+
+        // Enter key for search
+        const regInput = getElement("reg");
+        if (regInput) {
+            regInput.addEventListener("keypress", function(e) {
+                if (e.key === "Enter") searchStudent();
+            });
+        }
+
+        // Initialize on load
+        window.onload = function() {
+            const yearEl = getElement("year");
+            if (yearEl) yearEl.textContent = new Date().getFullYear();
+            
+            // Initially hide authenticated UI elements
+            const topProfile = getElement("topProfile");
+            const menuToggle = getElement("menuToggle");
+            const searchSection = getElement("searchSection");
+            const sidebar = getElement("sidebar");
+            
+            if (topProfile) topProfile.style.display = "none";
+            if (menuToggle) menuToggle.style.display = "none";
+            if (searchSection) searchSection.style.display = "none";
+            if (sidebar) sidebar.classList.remove("active");
+            
+            if (authToken) {
+                verifyTokenAndLoad();
+            }
+        };
+    </script>
+</body>
+</html>

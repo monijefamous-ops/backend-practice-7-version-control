@@ -1,0 +1,41 @@
+[
+  {
+    "first_name": "Paschal",
+    "middle_name": "Tobechukwu",
+    "last_name": "Okafor",
+    "reg_number": "REG001",
+    "class": "ND2",
+    "department": "Computer Science",
+    "age": 22,
+    "sex": "Male",
+    "email": "paschaltee57pio@gmail.com",
+    "phone": "08025764615",
+    "image": "images/pasky.png"
+  },
+  {
+    "first_name": "Chioma",
+    "middle_name": "Grace",
+    "last_name": "Eze",
+    "reg_number": "REG002",
+    "class": "ND1",
+    "department": "Mass Communication",
+    "age": 21,
+    "sex": "Female",
+    "email": "grace@example.com",
+    "phone": "08025764615",
+    "image": "images/chioma.jpg"
+  },
+  {
+    "first_name": "Emeka",
+    "middle_name": "John",
+    "last_name": "Obi",
+    "reg_number": "REG003",
+    "class": "HND1",
+    "department": "Business Admin",
+    "age": 23,
+    "sex": "Male",
+    "email": "john@example.com",
+    "phone": "08025764615",
+    "image": "images/emeka.jpg"
+  }
+]

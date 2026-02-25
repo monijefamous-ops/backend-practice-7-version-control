@@ -1,0 +1,23 @@
+[
+    {
+        "username": "admin",
+        "email": "paschaltee57pio@gmail.com",
+        "phone": "08025764615",
+        "password": "$2y$10$KbE\/fR8Y0PJZd3tIATYNj.fMahqWvDVmZ4dknHzAN7JFHhNsG6E6a"
+    },
+    {
+        "username": "lecturer",
+        "email": "paschaltee57pio@gmail.com",
+        "phone": "08025764615",
+        "password": "$2y$10$NvJLkvOQm1XOpvJKbZUvzOj0WNLEF3bPeGbPK2sWXIGkvDMTdc1ZK",
+        "reset_token": "0b758236b0c5d471ca8704b1ac112b5b",
+        "reset_expires": 1771756238,
+        "reset_used": false
+    },
+    {
+        "username": "staff",
+        "email": "paschaltee57pio@gmail.com",
+        "phone": "08025764615",
+        "password": "$2y$10$wH0JrK3zFq8xXqX6n8PzUuJmD3Q3mB0P6xW7ZxW4Z3P9u7V8tYxO2"
+    }
+]
